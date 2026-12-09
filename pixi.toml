@@ -1,0 +1,15 @@
+[workspace]
+authors = ["Massimo Rossello"]
+channels = ["conda-forge"]
+description = "Mirror OpenCode releases into the maxrossello anaconda.org channel"
+name = "opencode-conda"
+platforms = ["linux-64"]
+
+[dependencies]
+python = ">=3.12"
+
+[tasks]
+detect = "python scripts/detect.py"
+publish = "python scripts/publish.py"
+prune = "python scripts/prune.py"
+sync = "python scripts/publish.py && python scripts/prune.py"

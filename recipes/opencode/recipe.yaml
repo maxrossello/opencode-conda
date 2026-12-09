@@ -1,0 +1,45 @@
+---
+# Conda recipe for the OpenCode CLI binary. Version and checksums are updated
+# automatically by scripts/publish.py from the upstream GitHub releases.
+# Both platform binaries ship in one noarch package so a single Linux runner
+# can build the artifact for every platform.
+context:
+  version: "2.4.6"
+
+package:
+  name: opencode
+  version: ${{ version }}
+
+source:
+  - url: https://opencode.ai/files/bin/${{ version }}/opencode-linux-x64.tar.gz
+    sha256: fea03236fe825c9fcdebe879dc227d88031580656769fb38742ccdd7cce90fa9
+  - url: https://opencode.ai/files/bin/${{ version }}/opencode-windows-x64.zip
+    sha256: a7419f73dc9c4ec0f12ab13573d13d425346a9ea04dcb6abadda99d9eaf2bfad
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    interpreter: python
+    content: |
+      import os
+      import shutil
+      from pathlib import Path
+
+      prefix = Path(os.environ["PREFIX"])
+      source = Path(os.environ["SRC_DIR"])
+      bin_dir = prefix / "bin"
+      scripts_dir = prefix / "Scripts"
+      bin_dir.mkdir(parents=True, exist_ok=True)
+      scripts_dir.mkdir(parents=True, exist_ok=True)
+      shutil.copy2(source / "opencode", bin_dir / "opencode")
+      (bin_dir / "opencode").chmod(0o755)
+      shutil.copy2(source / "opencode.exe", scripts_dir / "opencode.exe")
+
+requirements:
+  build:
+    - python
+
+tests:
+  - script:
+      - opencode --version
