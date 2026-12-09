@@ -28,7 +28,7 @@ The GitHub repository needs the following secrets:
 | `ANACONDA_API_KEY` | token of the `maxrossello` account for uploads and file removal |
 | `GITHUB_TOKEN` | provided automatically by the runner; only used to read releases without hitting rate limits |
 
-The anaconda.org token is read by `pixi publish` from the `ANACONDA_API_KEY` environment variable and is used for the REST calls to `api.anaconda.org` with the header `Authorization: token <token>`.
+`pixi publish` does not read `ANACONDA_API_KEY` directly: it looks up credentials only in pixi's auth store. The `setup-pixi` step stores the token there with `pixi auth login anaconda.org --conda-token ...` (inputs `auth-host` and `auth-conda-token`). The same `ANACONDA_API_KEY` environment variable is used by the Python scripts for the REST calls to `api.anaconda.org`, with the header `Authorization: token <token>`.
 
 The `heartbeat.yml` workflow makes an empty commit every month: GitHub disables scheduled workflows after 60 days of repository inactivity and runs alone do not count as activity. The recipe update commits normally keep the clock reset anyway.
 

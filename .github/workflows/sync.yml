@@ -23,6 +23,10 @@ jobs:
         with:
           pixi-version: v0.84.2
           cache: true
+          # `pixi publish` ignores ANACONDA_API_KEY: it resolves credentials
+          # exclusively through pixi's auth store, where a CondaToken is needed.
+          auth-host: anaconda.org
+          auth-conda-token: ${{ secrets.ANACONDA_API_KEY }}
 
       - name: Publish new releases
         env:
