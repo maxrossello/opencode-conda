@@ -4,7 +4,7 @@
 # Both platform binaries ship in one noarch package so a single Linux runner
 # can build the artifact for every platform.
 context:
-  version: "2.5.0"
+  version: "2.5.1"
 
 package:
   name: opencode
@@ -12,9 +12,9 @@ package:
 
 source:
   - url: https://opencode.ai/files/bin/${{ version }}/opencode-linux-x64.tar.gz
-    sha256: 2f98ccdfaeb230b02cefc2088cf550bd35bc4e25118d1e4def4da953acd3e128
+    sha256: 44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def
   - url: https://opencode.ai/files/bin/${{ version }}/opencode-windows-x64.zip
-    sha256: fd11c8b03af5d443ffea1173b4e991e91aedafcc34005d2580cc51fbe1a35ed6
+    sha256: 0072544b2a8bc9c8abbd866c7989bf41e70e8ff003b077acec8edbe63e7fe430
 
 build:
   number: 0
