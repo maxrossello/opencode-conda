@@ -2,6 +2,8 @@
 """Keep only the two newest versions per major on the channel."""
 
 import os
+import sys
+import urllib.error
 
 from opencode_release import (
     ANACONDA_API,
@@ -43,13 +45,25 @@ def remove_old_files(token: str) -> None:
         version = tuple(int(part) for part in match.groups())
         if version in keep:
             continue
-        filename = item["basename"].split("/")[-1]
+        # The API expects the full basename, including the subdir prefix
+        # (e.g. "noarch/opencode-2.4.6-h4616a5c_0.conda"), not just the filename.
+        basename = item["basename"]
         url = (
             f"{ANACONDA_API}/dist/{OWNER}/{PACKAGE}/"
-            f"{version_string(version)}/{filename}"
+            f"{version_string(version)}/{basename}"
         )
-        api_request(url, token=token, method="DELETE")
-        removed.append(f"{version_string(version)}/{filename}")
+        try:
+            api_request(url, token=token, method="DELETE")
+        except urllib.error.HTTPError as exc:
+            print(
+                f"prune: WARNING could not remove "
+                f"{version_string(version)}/{basename}: "
+                f"HTTP {exc.code} {exc.reason} ({url})",
+                file=sys.stderr,
+                flush=True,
+            )
+            raise
+        removed.append(f"{version_string(version)}/{basename}")
     print(f"prune: kept {len(keep)} version(s), removed {len(removed)} file(s)")
     for name in removed:
         print(f"prune: removed {name}")
